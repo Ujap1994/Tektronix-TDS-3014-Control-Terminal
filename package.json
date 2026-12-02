@@ -1,0 +1,178 @@
+{
+  "name": "tds3014-control-terminal",
+  "productName": "TDS3014 Control Terminal",
+  "version": "1.0.0",
+  "description": "PC terminal for remote control of a Tektronix TDS 3014 oscilloscope over RS-232: settings, screenshots, waveform data, live view and SCPI console.",
+  "main": "src/main/main.js",
+  "type": "module",
+  "author": {
+    "name": "Ujap1994"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/Ujap1994/Tektronix-TDS-3014-Control-Terminal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ujap1994/Tektronix-TDS-3014-Control-Terminal.git"
+  },
+  "keywords": [
+    "tektronix",
+    "tds3014",
+    "tds3000",
+    "oscilloscope",
+    "rs232",
+    "scpi",
+    "electron",
+    "serialport"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "electron .",
+    "start:sim": "electron . --simulator",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "node scripts/e2e-smoke.mjs",
+    "lint": "eslint .",
+    "icons": "node scripts/make-icon.mjs",
+    "screenshots": "node scripts/take-screenshots.mjs",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "pack": "electron-builder --dir --publish never",
+    "lint:fix": "eslint . --fix",
+    "check": "npm run lint && npm test"
+  },
+  "dependencies": {
+    "serialport": "^13.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "playwright-core": "^1.65.2"
+  },
+  "build": {
+    "appId": "io.github.ujap1994.tds3014-control-terminal",
+    "productName": "TDS3014 Control Terminal",
+    "copyright": "Copyright © 2026 TDS3014 Control Terminal contributors",
+    "artifactName": "TDS3014-Control-Terminal-${version}-${os}-${arch}.${ext}",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "TDS3014-Control-Terminal-${version}-win-${arch}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TDS3014 Control Terminal",
+      "artifactName": "TDS3014-Control-Terminal-${version}-win-${arch}-setup.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.developer-tools",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null,
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "title": "TDS3014 Control Terminal ${version}"
+    },
+    "linux": {
+      "icon": "build/icons",
+      "category": "Development",
+      "maintainer": "Ujap1994",
+      "synopsis": "Fernsteuerung für Tektronix TDS 3014 über RS-232",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "rpm",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TDS3014 Control Terminal</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <div class="brand">
+          <img src="assets/icon.png" alt="" class="brand-icon" />
+          <div>
+            <div class="brand-title">TDS3014</div>
+            <div class="brand-sub">Control Terminal</div>
+          </div>
+        </div>
+        <nav id="nav"></nav>
+      </aside>
+      <div id="main">
+        <header id="topbar"></header>
+        <section id="content"></section>
+        <footer id="statusbar"></footer>
+      </div>
+    </div>
+    <div id="toasts"></div>
+    <div id="modal-root"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
