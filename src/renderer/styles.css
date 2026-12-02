@@ -1115,6 +1115,11 @@ input[type='range'] + .mono {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: calc(100vh - 330px);
+  max-height: calc(100vh - 390px);
   margin: 0 auto;
+}
+
+/* notices inside grids keep their natural height */
+.grid > .notice {
+  align-self: start;
 }

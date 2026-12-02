@@ -66,7 +66,9 @@ async function englishTour() {
   await openView(page, 'acquisition', 1800);
   await shot(page, 'acquisition');
   await openView(page, 'display', 1200);
-  await page.fill('#message-text', 'Test bench 3 – PSU ripple');
+  await page.fill('#message-text', 'Test bench 3 - PSU ripple');
+  await page.click('.view.active button:has-text("Show")');
+  await page.waitForTimeout(400);
   await shot(page, 'display');
 
   await openView(page, 'measurements', 2500);
@@ -157,6 +159,8 @@ async function germanTour() {
   await openView(page, 'dashboard', 2500);
   await shot(page, 'dashboard-de');
   await openView(page, 'live', 500);
+  await page.click('.view.active button:has-text("Auf 500 Punkte umschalten")');
+  await page.waitForTimeout(600);
   await page.click('#live-start');
   await page.waitForTimeout(3000);
   await shot(page, 'live-view-de');

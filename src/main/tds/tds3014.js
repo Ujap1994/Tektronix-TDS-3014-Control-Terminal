@@ -264,25 +264,23 @@ export class Tds3014 {
     return this.c.transaction((io) => this._getWaveforms(io, sources, { encoding, width, start, stop }, onProgress), { quiet });
   }
 
-  async _getWaveforms(io, sources, { encoding, width, start, stop }, onProgress) {
+  async _getWaveforms(io, sources, { encoding, width, start, stop, checkActive = true }, onProgress) {
     const results = [];
     for (const src of sources) {
       // Inactive waveforms cannot be transferred.
-      let active;
-      try {
-        active = parseBool(await io.query(`SELect:${src}?`));
-      } catch {
-        active = true; // unknown – try the transfer anyway
+      let active = true;
+      if (checkActive) {
+        try {
+          active = parseBool(await io.query(`SELect:${src}?`));
+        } catch {
+          active = true; // unknown – try the transfer anyway
+        }
       }
       if (!active) {
         results.push({ source: src, skipped: true, reason: 'not displayed' });
         continue;
       }
-      await io.write(`DATa:SOUrce ${src}`);
-      await io.write(`DATa:ENCdg ${encoding}`);
-      await io.write(`DATa:WIDth ${width}`);
-      await io.write(`DATa:STARt ${start}`);
-      await io.write(`DATa:STOP ${stop}`);
+      await io.write(`DATa:SOUrce ${src};:DATa:ENCdg ${encoding};:DATa:WIDth ${width};:DATa:STARt ${start};:DATa:STOP ${stop}`);
       const pre = await this._readPreamble(io);
       let raw;
       if (encoding.toUpperCase().startsWith('ASC')) {
@@ -332,7 +330,7 @@ export class Tds3014 {
       const recordLength = Number(status.recordLength) || 10000;
       const stop = Math.min(recordLength, maxPoints);
       const waves = sources.length
-        ? await this._getWaveforms(io, sources, { encoding: 'RIBinary', width: 1, start: 1, stop })
+        ? await this._getWaveforms(io, sources, { encoding: 'RIBinary', width: 1, start: 1, stop, checkActive: false })
         : [];
       let meas = null;
       if (measurements) {

@@ -63,7 +63,7 @@ function drawGraticule(ctx, x0, y0, div) {
  */
 export function drawLiveScreen(canvas, frame, opts = {}) {
   const W = 1000;
-  const H = 724;
+  const H = 748;
   const ctx = setupCanvas(canvas, W, H);
   const DIV = 80;
   const GX = 10;

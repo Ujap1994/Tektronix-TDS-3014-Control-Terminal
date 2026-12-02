@@ -52,7 +52,7 @@ ${DOWNLOADS_MARKER}
 
 \`SHA256SUMS.txt\` contains the checksums of all files.
 The macOS builds are not notarized: open the app the first time with right-click → *Open*.
-See the [installation guide](https://github.com/Ujap1994/Tektronix-TDS-3014-Control-Terminal/blob/main/docs/01-installation/README.md) for details.
+See the [installation guide](https://github.com/Ujap1994/Tektronix-TDS-3014-Control-Terminal/blob/HEAD/docs/01-installation/README.md) for details.
 `;
 }
 

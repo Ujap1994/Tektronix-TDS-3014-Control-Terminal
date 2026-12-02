@@ -126,7 +126,7 @@ export default {
 
   // live
   'live.intro':
-    'The live view transfers the waveforms of all displayed channels continuously and draws them like the scope screen – including trigger markers, scales and measurements.',
+    'The live view transfers the waveforms of all displayed channels continuously and draws them like the scope screen – including trigger markers, scales and measurements. At 38,400 baud expect about 1–2 frames per second.',
   'live.speedHint':
     'With 10,000-point records only the beginning of each record fits into a fast frame. For a complete, fluid picture switch the scope to the 500-point "Fast Trigger" mode.',
   'live.switchFast': 'Switch to 500 points',

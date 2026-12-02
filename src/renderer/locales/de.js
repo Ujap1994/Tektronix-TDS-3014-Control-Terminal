@@ -126,7 +126,7 @@ export default {
 
   // Live
   'live.intro':
-    'Die Live-Ansicht überträgt laufend die Kurven aller angezeigten Kanäle und zeichnet sie wie den Oszi-Bildschirm – mit Trigger-Markern, Skalen und Messwerten.',
+    'Die Live-Ansicht überträgt laufend die Kurven aller angezeigten Kanäle und zeichnet sie wie den Oszi-Bildschirm – mit Trigger-Markern, Skalen und Messwerten. Bei 38.400 Baud sind etwa 1–2 Bilder pro Sekunde möglich.',
   'live.speedHint':
     'Bei 10.000 Punkten pro Aufzeichnung passt nur der Anfang jeder Aufzeichnung in ein schnelles Bild. Für ein vollständiges, flüssiges Bild das Oszi auf den 500-Punkte-Modus „Fast Trigger“ umschalten.',
   'live.switchFast': 'Auf 500 Punkte umschalten',
