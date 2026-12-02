@@ -209,26 +209,26 @@ numbers.
 
 ## Releasing a new version
 
-1. Update `version` in `package.json` (and `package-lock.json`: `npm version <x.y.z> --no-git-tag-version`).
+Releases are fully automated by `.github/workflows/release.yml`:
+
+1. Update the version: `npm version <x.y.z> --no-git-tag-version` (changes `package.json` and `package-lock.json`).
 2. Add a section `## [x.y.z] - YYYY-MM-DD` to `CHANGELOG.md`.
-3. Commit, then create and push the tag:
+3. Commit and push to the default branch.
 
-   ```bash
-   git tag vX.Y.Z
-   git push origin vX.Y.Z
-   ```
+The release workflow notices that no release exists for the new version and then
 
-4. `.github/workflows/release.yml` then
-   - verifies lint, tests and that the tag matches `package.json`,
-   - builds the installers on Windows (NSIS setup, portable, zip), macOS (dmg + zip for x64 and arm64) and Linux
-     (AppImage, deb, rpm, tar.gz),
-   - creates `SHA256SUMS.txt`,
-   - publishes the GitHub release with the CHANGELOG section and a download table
-     (`scripts/release-notes.mjs`).
-5. Running applications show the [update dialog](../18-settings-and-updates/README.md#update-notifier) with the new
-   CHANGELOG section.
+- verifies lint and unit tests,
+- builds the installers on Windows (NSIS setup, portable, zip), macOS (dmg + zip for x64 and arm64) and Linux
+  (AppImage, deb, rpm, tar.gz),
+- creates `SHA256SUMS.txt`,
+- creates the tag `vX.Y.Z` and publishes the GitHub release with the CHANGELOG section and a download table
+  (`scripts/release-notes.mjs`).
 
-The release workflow can also be started manually (*Actions → Release → Run workflow*) for an existing tag.
+Pushes without a version change do not create a release. Alternatively a release can be triggered by pushing a tag
+`vX.Y.Z` (must match `package.json`) or manually via *Actions → Release → Run workflow*.
+
+Running applications then show the [update dialog](../18-settings-and-updates/README.md#update-notifier) with the new
+CHANGELOG section.
 
 ---
 

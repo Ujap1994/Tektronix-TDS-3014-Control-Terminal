@@ -1,35 +1,75 @@
 name: Release
 
 # Builds the installers for Windows, macOS and Linux and publishes them as a
-# GitHub release. Triggered by pushing a version tag (e.g. v1.0.0) or manually.
+# GitHub release.
+#
+# A release is created automatically when
+#   * a commit on the default branch carries a package.json version for which
+#     no release exists yet (version bump → release), or
+#   * a version tag (e.g. v1.0.0) is pushed, or
+#   * the workflow is started manually (Actions → Release → Run workflow).
+# The tag is created by this workflow if it does not exist yet.
 
 on:
   push:
+    branches: ['**']
     tags: ['v*']
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Existing tag to build and release (e.g. v1.0.0)'
-        required: true
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
-
 jobs:
+  prepare:
+    name: Check version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        name: Decide whether to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          RELEASE=true
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            if [ "${GITHUB_REF_NAME}" != "${TAG}" ]; then
+              echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${VERSION}"
+              exit 1
+            fi
+          elif [ "${GITHUB_EVENT_NAME}" != "workflow_dispatch" ] && [ "${GITHUB_REF_NAME}" != "${DEFAULT_BRANCH}" ]; then
+            echo "Branch ${GITHUB_REF_NAME} is not the default branch – no release."
+            RELEASE=false
+          fi
+          if [ "${RELEASE}" = "true" ] && gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
+            echo "Release ${TAG} already exists – nothing to do."
+            RELEASE=false
+          fi
+          if ! grep -q "^## \[${VERSION}\]" CHANGELOG.md; then
+            echo "::warning::CHANGELOG.md has no section for ${VERSION}"
+          fi
+          echo "release=${RELEASE}" >> "$GITHUB_OUTPUT"
+          echo "Version ${VERSION} → release: ${RELEASE}"
+
   verify:
-    name: Verify (lint, tests, version)
+    name: Verify (lint, tests)
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -37,17 +77,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - name: Tag matches package.json version
-        run: |
-          VERSION="$(node -p "require('./package.json').version")"
-          if [ "v${VERSION}" != "${RELEASE_TAG}" ]; then
-            echo "::error::Tag ${RELEASE_TAG} does not match package.json version ${VERSION}"
-            exit 1
-          fi
 
   build:
     name: Build (${{ matrix.name }})
-    needs: verify
+    needs: [prepare, verify]
+    if: needs.prepare.outputs.release == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -64,8 +98,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -97,12 +129,13 @@ jobs:
 
   publish:
     name: Publish GitHub release
-    needs: build
+    needs: [prepare, build]
+    if: needs.prepare.outputs.release == 'true'
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -121,6 +154,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
           name: TDS3014 Control Terminal ${{ env.RELEASE_TAG }}
           body_path: release-notes.md
           prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
