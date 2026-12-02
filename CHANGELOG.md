@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-02
 
 ### Fixed
 
@@ -40,4 +40,5 @@ First public release.
 - Installers for Windows (setup, portable, zip), macOS (dmg, zip – Intel and Apple Silicon) and
   Linux (AppImage, deb, rpm, tar.gz).
 
+[1.0.1]: https://github.com/Ujap1994/Tektronix-TDS-3014-Control-Terminal/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Ujap1994/Tektronix-TDS-3014-Control-Terminal/releases/tag/v1.0.0

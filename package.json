@@ -1,7 +1,7 @@
 {
   "name": "tds3014-control-terminal",
   "productName": "TDS3014 Control Terminal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PC terminal for remote control of a Tektronix TDS 3014 oscilloscope over RS-232: settings, screenshots, waveform data, live view and SCPI console.",
   "main": "src/main/main.js",
   "type": "module",
