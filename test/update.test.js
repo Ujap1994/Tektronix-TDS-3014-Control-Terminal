@@ -71,15 +71,18 @@ test('evaluateUpdate: available, skipped and up-to-date', () => {
 });
 
 test('checkForUpdates calls the GitHub API and evaluates the answer', async () => {
-  let calledUrl = '';
+  const called = [];
   const fetchOk = async (url, opts) => {
-    calledUrl = url;
+    called.push(url);
     assert.ok(opts.headers['User-Agent']);
-    return { ok: true, status: 200, json: async () => releases };
+    const body = url.endsWith('/latest') ? releases[1] : releases;
+    return { ok: true, status: 200, json: async () => body };
   };
   const r = await checkForUpdates({ currentVersion: '1.1.0', platform: 'linux', arch: 'x64' }, fetchOk);
-  assert.match(calledUrl, /api\.github\.com\/repos\/.+\/releases/);
+  assert.match(called[0], /api\.github\.com\/repos\/.+\/releases\?per_page=30/);
+  assert.match(called[1], /\/releases\/latest$/);
   assert.equal(r.latest.version, '1.2.0');
+  assert.equal(r.changes.length, 1, 'latest is not added twice');
 
   const fetchFail = async () => ({ ok: false, status: 403, json: async () => ({}) });
   await assert.rejects(() => checkForUpdates({ currentVersion: '1.0.0' }, fetchFail), /HTTP 403/);
@@ -103,4 +106,20 @@ test('release notes are built from the CHANGELOG', async () => {
   assert.match(notes, /^### Fixed\n- a/);
   assert.match(notes, /TDS3014-Control-Terminal-1\.1\.0-win-x64-setup\.exe/);
   assert.match(notes, /<!-- downloads -->/);
+});
+
+test('checkForUpdates falls back to /releases/latest when the list is still cached empty', async () => {
+  const fetchLagging = async (url) => ({
+    ok: true,
+    status: 200,
+    json: async () => (url.endsWith('/latest') ? releases[1] : [])
+  });
+  const r = await checkForUpdates({ currentVersion: '1.0.0', platform: 'win32', arch: 'x64' }, fetchLagging);
+  assert.equal(r.updateAvailable, true);
+  assert.equal(r.latest.version, '1.2.0');
+
+  const noReleases = async (url) => (url.endsWith('/latest')
+    ? { ok: false, status: 404, json: async () => ({}) }
+    : { ok: true, status: 200, json: async () => [] });
+  assert.equal((await checkForUpdates({ currentVersion: '1.0.0' }, noReleases)).updateAvailable, false);
 });

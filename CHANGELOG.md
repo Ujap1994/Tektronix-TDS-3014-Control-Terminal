@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Update notifier: also asks GitHub for the latest release directly, because the release list can lag behind for a
+  few minutes after a new version is published.
+
 ## [1.0.0] - 2026-12-02
 
 First public release.
